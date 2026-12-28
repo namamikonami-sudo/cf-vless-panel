@@ -1,0 +1,31 @@
+name: Fetch worker.min.js
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Source URL
+        required: true
+        default: https://envs.sh/Eke5s9ZG.js
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify
+        run: |
+          set -e
+          curl -fsSL --retry 3 -o worker.min.js "${{ inputs.url }}"
+          test "$(wc -c < worker.min.js)" -eq 36306
+          echo "0472b0e2051a4e911ac96dca507bfef5aac6c51e1980b9a08dc96c5265fd9616  worker.min.js" | sha256sum -c -
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add worker.min.js
+          git commit -m "Add worker.min.js"
+          git push
