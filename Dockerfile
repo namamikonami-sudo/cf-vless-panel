@@ -1,0 +1,15 @@
+FROM alpine:3.20
+
+RUN apk add --no-cache curl unzip ca-certificates \
+    && curl -fsSL -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip \
+    && unzip /tmp/xray.zip -d /usr/local/bin \
+    && chmod +x /usr/local/bin/xray \
+    && rm -f /tmp/xray.zip
+
+COPY config.tpl.json /etc/xray/config.tpl.json
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+EXPOSE 10000
+
+CMD ["/entrypoint.sh"]
